@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="/style.css">
+  </head>
+
+  <body>
+    <!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marmoraria Pro - Sistema Completo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/dist/css/all.min.css">
+    <style>
+        :root { --accent: #d4af37; --dark: #1a1a1a; --green: #25d366; }
+        body { background: #000; color: #fff; font-family: 'Segoe UI', sans-serif; padding: 10px; margin: 0; }
+        .card { background: var(--dark); padding: 25px; border-radius: 25px; border: 1px solid #333; max-width: 550px; margin: auto; box-shadow: 0 15px 35px rgba(0,0,0,0.5); }
+        
+        header { text-align: center; margin-bottom: 25px; }
+        header i { color: var(--accent); font-size: 2.5rem; }
+        h2 { margin: 10px 0; letter-spacing: 1px; color: var(--accent); font-size: 1.2rem; }
+
+        .section-title { font-size: 0.75rem; color: var(--accent); text-transform: uppercase; font-weight: 800; margin: 20px 0 10px; border-bottom: 1px solid #333; padding-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+
+        .group { margin-bottom: 12px; }
+        label { display: block; font-size: 11px; color: #999; margin-bottom: 5px; font-weight: 600; }
+        input, select, textarea { 
+            width: 100%; padding: 12px; background: #262626; border: 1px solid #444; 
+            border-radius: 10px; color: #fff; box-sizing: border-box; transition: 0.3s;
+        }
+        input:focus { border-color: var(--accent); outline: none; background: #2d2d2d; }
+        
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        
+        #btnZap { 
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            width: 100%; padding: 20px; background: var(--green); color: white;
+            text-decoration: none; font-weight: bold; border-radius: 15px;
+            margin-top: 25px; font-size: 17px; transition: 0.3s;
+        }
+        #btnZap:active { transform: scale(0.96); opacity: 0.9; }
+
+        /* Estilo invisível para o PDF */
+        #pdf-export { position: absolute; left: -9999px; width: 550px; background: white; color: #000; padding: 40px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <header>
+        <i class="fas fa-gem"></i>
+        <h2>MARMORARIA PREMIUM</h2>
+    </header>
+    
+    <div class="section-title"><i class="fas fa-user"></i> Identificação</div>
+    <div class="group">
+        <label>NOME DO CLIENTE</label>
+        <input type="text" id="cliente" placeholder="Nome completo">
+    </div>
+
+    <div class="section-title"><i class="fas fa-ruler-combined"></i> Especificações Técnicas</div>
+    <div class="group">
+        <label>MATERIAL / PEDRA</label>
+        <input type="text" id="pedra" placeholder="Ex: Mármore Carrara / Granito">
+    </div>
+
+    <div class="row">
+        <div class="group">
+            <label>ESPESSURA</label>
+            <select id="esp">
+                <option value="2cm">2cm</option>
+                <option value="3cm">3cm</option>
+                <option value="4cm (45°)">4cm (45°)</option>
+            </select>
+        </div>
+        <div class="group">
+            <label>ACABAMENTO</label>
+            <input type="text" id="acabamento" placeholder="Ex: Meia Esquadria">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="group">
+            <label>COMPRIMENTO (m)</label>
+            <input type="number" id="comp" step="0.01" placeholder="0.00" oninput="calcM2()">
+        </div>
+        <div class="group">
+            <label>LARGURA (m)</label>
+            <input type="number" id="larg" step="0.01" placeholder="0.00" oninput="calcM2()">
+        </div>
+    </div>
+
+    <div class="section-title"><i class="fas fa-sink"></i> Complementos</div>
+    <div class="row">
+        <div class="group">
+            <label>TIPO DE CUBA</label>
+            <input type="text" id="cuba" placeholder="Ex: Esculpida / Inox">
+        </div>
+        <div class="group">
+            <label>VALOR TOTAL (R$)</label>
+            <input type="text" id="valor" placeholder="0.00">
+        </div>
+    </div>
+
+    <div class="section-title"><i class="fas fa-credit-card"></i> Logística e Venda</div>
+    <div class="group">
+        <label>FORMA DE PAGAMENTO</label>
+        <input type="text" id="pagamento" placeholder="Ex: 50% entrada + saldo na entrega">
+    </div>
+
+    <div class="group">
+        <label>PRAZO E OBSERVAÇÕES</label>
+        <textarea id="obs" rows="2" placeholder="Ex: Prazo de 15 dias úteis. Frete incluso."></textarea>
+    </div>
+
+    <a href="#" id="btnZap" onclick="gerarEEnviar(event)">
+        <i class="fab fa-whatsapp"></i> GERAR NOTA E ENVIAR
+    </a>
+</div>
+
+<div id="pdf-export">
+    <div style="border-bottom: 3px solid #d4af37; padding-bottom: 10px; margin-bottom: 20px;">
+        <h1 style="margin:0; color:#1a1a1a">ORÇAMENTO TÉCNICO</h1>
+        <p style="margin:5px 0">Marmoraria Premium - Detalhes da Proposta</p>
+    </div>
+    <p><strong>Cliente:</strong> <span id="p-cliente"></span></p>
+    <p><strong>Material:</strong> <span id="p-pedra"></span> | <strong>Espessura:</strong> <span id="p-esp"></span></p>
+    <p><strong>Acabamento:</strong> <span id="p-acabamento"></span></p>
+    <p><strong>Área Total:</strong> <span id="p-m2"></span> m²</p>
+    <p><strong>Cuba:</strong> <span id="p-cuba"></span></p>
+    <div style="background: #f4f4f4; padding: 15px; margin-top: 20px;">
+        <h2 style="margin:0">TOTAL: R$ <span id="p-valor"></span></h2>
+        <p><strong>Pagamento:</strong> <span id="p-pag"></span></p>
+    </div>
+    <p style="margin-top: 20px;"><strong>Obs:</strong> <span id="p-obs"></span></p>
+</div>
+
+<script>
+    function calcM2() {
+        const c = document.getElementById('comp').value;
+        const l = document.getElementById('larg').value;
+        if(c && l) {
+            const m2 = (c * l).toFixed(2);
+            document.getElementById('obs').placeholder = `Área calculada: ${m2}m².`;
+        }
+    }
+
+    function gerarEEnviar(e) {
+        e.preventDefault();
+        
+        const d = {
+            cliente: document.getElementById('cliente').value || "Cliente",
+            pedra: document.getElementById('pedra').value || "Não informado",
+            esp: document.getElementById('esp').value,
+            acabamento: document.getElementById('acabamento').value || "Padrão",
+            comp: document.getElementById('comp').value || "0",
+            larg: document.getElementById('larg').value || "0",
+            m2: (document.getElementById('comp').value * document.getElementById('larg').value).toFixed(2),
+            cuba: document.getElementById('cuba').value || "Não inclusa",
+            valor: document.getElementById('valor').value || "0.00",
+            pagamento: document.getElementById('pagamento').value || "A combinar",
+            obs: document.getElementById('obs').value || "Nenhuma"
+        };
+
+        // Preenche o PDF
+        document.getElementById('p-cliente').innerText = d.cliente;
+        document.getElementById('p-pedra').innerText = d.pedra;
+        document.getElementById('p-esp').innerText = d.esp;
+        document.getElementById('p-acabamento').innerText = d.acabamento;
+        document.getElementById('p-m2').innerText = d.m2;
+        document.getElementById('p-cuba').innerText = d.cuba;
+        document.getElementById('p-valor').innerText = d.valor;
+        document.getElementById('p-pag').innerText = d.pagamento;
+        document.getElementById('p-obs').innerText = d.obs;
+
+        // Gera o PDF
+        const element = document.getElementById('pdf-export');
+        html2pdf().from(element).save(`Orcamento_${d.cliente}.pdf`);
+
+        // Monta Mensagem Profissional
+        const msg = `*💎 ORÇAMENTO TÉCNICO | MARMORARIA*%0A%0A` +
+                    `*Cliente:* ${d.cliente}%0A%0A` +
+                    `⚒️ *Material:* ${d.pedra}%0A` +
+                    `✨ *Acabamento:* ${d.acabamento}%0A` +
+                    `📏 *Espessura:* ${d.esp}%0A` +
+                    `📐 *Medidas:* ${d.comp}m x ${d.larg}m (${d.m2}m²)%0A` +
+                    `🚰 *Cuba:* ${d.cuba}%0A%0A` +
+                    `💰 *VALOR TOTAL: R$ ${d.valor}*%0A%0A` +
+                    `💳 *Pagamento:* ${d.pagamento}%0A` +
+                    `📝 *Obs:* ${d.obs}%0A%0A` +
+                    `_Acabei de gerar o PDF detalhado e estou te enviando abaixo:_`;
+
+        // Envio garantido
+        window.location.href = `https://api.whatsapp.com/send?text=${msg}`;
+    }
+</script>
+
+</body>
+</html>
+    <script src="/script.js"></script>
+  </body>
+
+</html>
